@@ -38,6 +38,7 @@ jobs:
           D="pub/runs/$ID"
           mkdir -p "$D"
           cp art/*.md "$D/" 2>/dev/null || true
+          cp art/*.png "$D/" 2>/dev/null || true
           cp art/reports/metrics.csv "$D/" 2>/dev/null || true
           find art/reports -type f \( -name '*.rpt' -o -name '*.log' \) -size -400k | while read f; do
             case "$f" in *signoff*|*antenna*|*sta*|*manufacturability*) mkdir -p "$D/$(dirname "${f#art/}")"; cp "$f" "$D/${f#art/}";; esac

@@ -80,6 +80,22 @@ jobs:
           for k, v in c.most_common(): print(f'- {k}: {v}')
           EOF
           cat out/kdrc.md >> "$GITHUB_STEP_SUMMARY"
+          # layout picture of the signoff GDS with the PDK layer colours
+          LYP=$(ls "$PDKR"/sky130A/libs.tech/klayout/tech/*.lyp 2>/dev/null | head -1)
+          cat > "$R/shot.py" <<'EOF'
+          import pya, os
+          v = pya.LayoutView()
+          v.load_layout(os.environ['GDS'], 0)
+          if os.environ.get('LYP'): v.load_layer_props(os.environ['LYP'])
+          v.set_config('background-color', '#ffffff')
+          v.max_hier()
+          v.zoom_fit()
+          v.save_image(os.environ['PNG'], 1600, 1600)
+          EOF
+          docker run --rm -v "$PDKR:$PDKR" -v "$R:$R" -u "$(id -u):$(id -g)" \
+            -e GDS="$GDS" -e LYP="$LYP" -e PNG="$R/gpu-layout.png" "$IMG" \
+            klayout -b -r "$R/shot.py" 2>&1 | tail -5
+          cp "$R/gpu-layout.png" out/ 2>/dev/null && ls -la out/gpu-layout.png || echo 'no layout picture'
 
       - name: Collect
         if: always()
