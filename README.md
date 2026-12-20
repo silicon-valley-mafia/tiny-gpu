@@ -1,5 +1,7 @@
 # tiny-gpu
 
+> **Fork note:** this fork (Deepesh J + Aashish) adds CI simulation and a sky130 OpenLane flow. See [PROJECT.md](PROJECT.md). The original project is [adam-maj/tiny-gpu](https://github.com/adam-maj/tiny-gpu).
+
 A minimal GPU implementation in Verilog optimized for learning about how GPUs work from the ground up.
 
 Built with <15 files of fully documented Verilog, complete documentation on architecture & ISA, working matrix addition/multiplication kernels, and full support for kernel simulation & execution traces.
