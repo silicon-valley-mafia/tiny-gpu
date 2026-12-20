@@ -91,11 +91,27 @@ jobs:
           v.max_hier()
           v.zoom_fit()
           v.save_image(os.environ['PNG'], 1600, 1600)
+          # one picture per layer group: (gds layer, datatype) pairs of sky130
+          groups = {
+            'cells': {(66, 20), (67, 20), (64, 20), (65, 20), (93, 44), (94, 20)},  # poly, li1, nwell, diff
+            'met1-met2': {(68, 20), (69, 20)},
+            'met3': {(70, 20)},
+            'pdn-met4-met5': {(71, 20), (72, 20)},
+          }
+          base = os.environ['PNG'][:-4]
+          for name, keep in groups.items():
+            it = v.begin_layers()
+            while not it.at_end():
+              lp = it.current().dup()
+              lp.visible = (lp.source_layer, lp.source_datatype) in keep
+              v.set_layer_properties(it, lp)
+              it.next()
+            v.save_image(f'{base}-{name}.png', 1600, 1600)
           EOF
           docker run --rm -v "$PDKR:$PDKR" -v "$R:$R" -u "$(id -u):$(id -g)" \
             -e GDS="$GDS" -e LYP="$LYP" -e PNG="$R/gpu-layout.png" "$IMG" \
             klayout -b -r "$R/shot.py" 2>&1 | tail -5
-          cp "$R/gpu-layout.png" out/ 2>/dev/null && ls -la out/gpu-layout.png || echo 'no layout picture'
+          cp "$R"/gpu-layout*.png out/ 2>/dev/null && ls -la out/gpu-layout*.png || echo 'no layout picture'
 
       - name: Collect
         if: always()
