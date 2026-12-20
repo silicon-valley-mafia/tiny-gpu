@@ -37,4 +37,5 @@ Each of us explains our files to the other before we change them.
 | date | what | result |
 |---|---|---|
 | 2026-12-20 | Forked; added sim CI (`sim.yml`) | matadd PASS, matmul PASS (run 50593265360) |
-| 2026-12-20 | Added OpenLane 1 sky130A flow (`openlane.yml`, 50 ns clock, 35 % core util) | first run in progress |
+| 2026-12-20 | Added OpenLane 1 sky130A flow (`openlane.yml`, 50 ns clock, 35 % core util) | run 50593500156 (15 min flow): **flow completed**, 13,515 cells, die 0.452 mm^2, router DRC 0, Magic DRC 0, LVS 0, no setup/hold violations at typical corner, **34 pin antenna violations**, max-fanout warnings |
+| 2026-12-20 | Iteration 2: heuristic diode insertion (threshold 90 %), worst-slack report for fmax, KLayout `sky130A_mr.drc` signoff DRC | in progress |
