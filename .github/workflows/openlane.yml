@@ -126,3 +126,10 @@ jobs:
         with:
           name: openlane-gpu
           path: out/
+
+      - name: Fail the job if the OpenLane flow failed
+        run: |
+          if grep -q "Flow failed" openlane.log; then
+            grep "\[ERROR" openlane.log | head -20
+            exit 1
+          fi
