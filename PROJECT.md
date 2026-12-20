@@ -48,6 +48,8 @@ Each of us explains our files to the other before we change them.
 | 2026-12-20 | Iteration 8: wire cap 200 um; fix layer filter (only leaf layers toggled) | run 50612301842: **worse** - 4 antenna (worst 1.59, met1), setup slack 4.08 ns worst RC, DRC 0 / LVS clean, 22m57s. Tighter cap adds buffers and congestion; 300 um is the sweet spot. Pictures still identical (view-layer toggling does not work in batch mode). |
 | 2026-12-20 | **Baseline frozen = iteration 7 knobs** (cap 300 um). Added a DRC negative control (seeded met1 width/spacing errors must be flagged by the same deck) and per-layer pictures made by deleting layers from a GDS copy | run 50620704457: **reproduced iteration 7 exactly** (antenna report byte-identical: 2 met1 nets, ratios 1.11 / 1.08); setup slack 4.11 ns worst RC corner, hold 0.09 ns; KLayout DRC 0, Magic DRC 0, LVS 0 errors; negative control flagged **2/2** seeded errors -> the DRC 0 is real. Per-layer pictures now differ (met3 = horizontal signals, met4 = vertical signals + power straps, met5 = horizontal power straps). |
 
+| 2026-12-20 | Sweep 1 (parallel, via `workflow_dispatch` input `overrides`): wire cap 250 / 350, `GRT_ANT_MARGIN` 30, `HEURISTIC_ANTENNA_THRESHOLD` 50, each on top of the baseline. Runs 50624828680, 50624829337, 50624829350, 50624829546; each result folder has `overrides.json` naming its knob | in progress |
+
 ## Current baseline (2026-12-20, run 50620704457)
 
 | check | result | evidence |
