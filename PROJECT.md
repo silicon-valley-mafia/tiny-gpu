@@ -46,4 +46,18 @@ Each of us explains our files to the other before we change them.
 | 2026-12-20 | Iteration 6: iter-3 knobs (threshold 70, margin 15) + `DIODE_ON_PORTS` both | run 50605263830: **identical to iteration 3** - same 2 antenna nets, same ratios (net4 `_13905_/A0` 3.44, `core_state[6]` `_11472_/A` 1.60), setup slack 4.03 ns worst RC, hold 0.09, DRC 0 / LVS clean, 23m18s. Lessons: the flow is deterministic, and port diodes do nothing for nets whose long met1 run is inside the core. |
 | 2026-12-20 | Iteration 7: `PL_RESIZER_MAX_WIRE_LENGTH` 300 um - the resizer cuts long wires with buffers, so each gate input sees less metal while that metal is being etched | run 50609295186: **worst antenna ratio 3.44 -> 1.11** (2 left: `_21877_/A` 1.11, `_20212_/B` 1.08, met1); timing better: setup slack 4.11 ns worst RC, hold 0.09; KLayout DRC 0, Magic 0, LVS clean; runtime 17m56s (faster). Per-layer PNGs came out identical - layer filter also hid the .lyp group nodes. |
 | 2026-12-20 | Iteration 8: wire cap 200 um; fix layer filter (only leaf layers toggled) | run 50612301842: **worse** - 4 antenna (worst 1.59, met1), setup slack 4.08 ns worst RC, DRC 0 / LVS clean, 22m57s. Tighter cap adds buffers and congestion; 300 um is the sweet spot. Pictures still identical (view-layer toggling does not work in batch mode). |
-| 2026-12-20 | **Baseline frozen = iteration 7 knobs** (cap 300 um). Added a DRC negative control (seeded met1 width/spacing errors must be flagged by the same deck) and per-layer pictures made by deleting layers from a GDS copy | in progress |
+| 2026-12-20 | **Baseline frozen = iteration 7 knobs** (cap 300 um). Added a DRC negative control (seeded met1 width/spacing errors must be flagged by the same deck) and per-layer pictures made by deleting layers from a GDS copy | run 50620704457: **reproduced iteration 7 exactly** (antenna report byte-identical: 2 met1 nets, ratios 1.11 / 1.08); setup slack 4.11 ns worst RC corner, hold 0.09 ns; KLayout DRC 0, Magic DRC 0, LVS 0 errors; negative control flagged **2/2** seeded errors -> the DRC 0 is real. Per-layer pictures now differ (met3 = horizontal signals, met4 = vertical signals + power straps, met5 = horizontal power straps). |
+
+## Current baseline (2026-12-20, run 50620704457)
+
+| check | result | evidence |
+|---|---|---|
+| RTL sims (matadd, matmul, blend) | PASS, each job fails on `FAIL=[1-9]` or missing `PASS=1` | `sim` workflow |
+| Assembler vs upstream kernels | matadd 13 words, matmul 28 words, MATCH | `test/check_asm.py` |
+| Timing @ 40 MHz (25 ns) | met, worst setup slack 4.11 ns (rcx_max), hold 0.09 ns | `ci-results/runs/50620704457/reports/signoff/` |
+| KLayout `sky130A_mr.drc` | 0, deck proven live by negative control (2/2) | `kdrc.md` |
+| Magic DRC / LVS | 0 / clean | `manufacturability.rpt`, `42-gpu.lvs.rpt` |
+| Antenna | **2 open** (met1, 1.11x and 1.08x the limit) | `44-antenna_violators.rpt` |
+| Size | 13,515 cells, die 0.452 mm^2 | `summary.md` |
+
+Open item: the 2 antenna nets. Options not yet tried: manual diode on those two pins, or `GRT_ANTENNA_ITERS`-style detailed-route repair in OpenLane 2. Not a blocker for a learning build; would be for a real shuttle.
