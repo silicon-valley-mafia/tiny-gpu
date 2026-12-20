@@ -1,0 +1,9 @@
+Partial/Required:  1.29, Required:    400.0, Partial:    515.2, Net: _09086_, Pin: _19922_/C1, Layer: met1
+Partial/Required:  1.27, Required:    400.0, Partial:   508.67, Net: net487, Pin: _22518_/D, Layer: met1
+Partial/Required:  1.18, Required:    400.0, Partial:   472.11, Net: _10138_, Pin: _17588_/B, Layer: met1
+Partial/Required:  1.17, Required:    400.0, Partial:   467.69, Net: _05551_, Pin: _21051_/B1_N, Layer: met1
+Partial/Required:  1.11, Required:    400.0, Partial:   445.81, Net: net461, Pin: _22521_/D, Layer: met1
+Partial/Required:  1.07, Required:    400.0, Partial:   429.33, Net: _10129_, Pin: _15561_/B, Layer: met1
+Partial/Required:  1.07, Required:    400.0, Partial:   429.03, Net: _01962_, Pin: _24712_/D, Layer: met1
+Partial/Required:  1.04, Required:    400.0, Partial:   414.14, Net: net478, Pin: _22552_/D, Layer: met1
+Partial/Required:  1.01, Required:    400.0, Partial:   403.56, Net: cores\[1\].core_instance.data_mem_write_data\[24\], Pin: hold270/A, Layer: met1
