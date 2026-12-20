@@ -39,6 +39,7 @@ jobs:
           mkdir -p "$D"
           cp art/*.md "$D/" 2>/dev/null || true
           cp art/*.png "$D/" 2>/dev/null || true
+          cp art/*.json "$D/" 2>/dev/null || true
           cp art/reports/metrics.csv "$D/" 2>/dev/null || true
           find art/reports -type f \( -name '*.rpt' -o -name '*.log' \) -size -400k | while read f; do
             case "$f" in *signoff*|*antenna*|*sta*|*manufacturability*) mkdir -p "$D/$(dirname "${f#art/}")"; cp "$f" "$D/${f#art/}";; esac
@@ -63,4 +64,11 @@ jobs:
           git ls-files --others --exclude-standard | grep -v '^runs/' | xargs -r rm -f
           find . -mindepth 1 -maxdepth 1 ! -name .git ! -name runs -exec rm -rf {} +
           mkdir -p runs && rm -rf "runs/$ID" && cp -r "../pub/runs/$ID" runs/
-          git add runs && git commit -qm "openlane run $ID text reports" && git push -q origin ci-results
+          git add runs && git commit -qm "openlane run $ID text reports"
+          # several sweep runs can finish together: rebase onto whatever landed meanwhile and retry
+          for i in 1 2 3 4 5 6; do
+            git push -q origin ci-results && exit 0
+            sleep $((i * 7))
+            git pull -q --rebase origin ci-results || exit 1
+          done
+          exit 1
