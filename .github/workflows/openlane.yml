@@ -48,6 +48,39 @@ jobs:
           cd "$HOME/OpenLane"
           make test TEST_DESIGN=gpu PDK=sky130A 2>&1 | tee "$GITHUB_WORKSPACE/openlane.log"
 
+      - name: Worst slack + KLayout signoff DRC
+        if: always()
+        run: |
+          R="$HOME/OpenLane/designs/gpu/runs/openlane_test"
+          mkdir -p out
+          {
+            echo '## Signoff STA (worst slack, ns)'
+            echo '```'
+            grep -h -A3 -iE 'report_worst_slack|report_wns|report_tns' "$R"/reports/signoff/*sta*summary*.rpt 2>/dev/null | head -40
+            echo '```'
+          } | tee out/slack.md
+          cat out/slack.md >> "$GITHUB_STEP_SUMMARY"
+          GDS="$R/results/final/gds/gpu.gds"
+          [ -f "$GDS" ] || { echo 'no final GDS'; exit 0; }
+          for c in "$HOME/.ciel" "$HOME/.volare"; do [ -d "$c/sky130A" ] && PDKR=$(realpath "$c") && break; done
+          DECK="$PDKR/sky130A/libs.tech/klayout/drc/sky130A_mr.drc"
+          IMG=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -m1 openlane)
+          echo "image $IMG deck $DECK"
+          docker run --rm -v "$PDKR:$PDKR" -v "$R:$R" -u "$(id -u):$(id -g)" "$IMG" \
+            klayout -b -r "$DECK" -rd input="$GDS" -rd topcell=gpu -rd report="$R/kdrc.lyrdb" \
+            -rd feol=true -rd beol=true -rd offgrid=true -rd thr=4 2>&1 | tail -20
+          cp "$R/kdrc.lyrdb" out/ 2>/dev/null || true
+          python3 - "$R/kdrc.lyrdb" <<'EOF' | tee out/kdrc.md
+          import re, sys, collections
+          t = open(sys.argv[1]).read()
+          items = t.split('<items>', 1)[-1]
+          cats = re.findall(r'<item>.*?<category>(.*?)</category>', items, re.S)
+          c = collections.Counter(x.strip("'") for x in cats)
+          print(f'## KLayout signoff DRC (sky130A_mr.drc): {sum(c.values())} violations')
+          for k, v in c.most_common(): print(f'- {k}: {v}')
+          EOF
+          cat out/kdrc.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Collect
         if: always()
         run: |
