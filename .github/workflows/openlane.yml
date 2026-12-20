@@ -4,8 +4,15 @@ name: openlane
 # Same OpenLane commit and PDK route as silicon-valley-mafia/interactive-runner (profile openlane1).
 # Layouts are NOT committed; they are uploaded as the 'openlane-gpu' artifact.
 
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('sweep {0}', inputs.overrides) || github.event.head_commit.message }}
+
 on:
   workflow_dispatch:
+    inputs:
+      overrides:
+        description: 'JSON object merged over openlane/gpu/config.json, e.g. {"PL_RESIZER_MAX_WIRE_LENGTH": 250}'
+        required: false
+        default: '{}'
   push:
     branches: [master]
     paths: ['src/**', 'openlane/**', '.github/workflows/openlane.yml']
@@ -40,10 +47,21 @@ jobs:
           cd "$HOME/OpenLane" && make pdk PDK=sky130A
 
       - name: Harden
+        env:
+          OVERRIDES: ${{ inputs.overrides }}
         run: |
           D="$HOME/OpenLane/designs/gpu"
           mkdir -p "$D/src"
           cp openlane/gpu/config.json "$D/"
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          python3 - "$D/config.json" <<'EOF'
+          import json, os, sys
+          ov = json.loads(os.environ.get('OVERRIDES') or '{}')
+          cfg = json.load(open(sys.argv[1])); cfg.update(ov)
+          json.dump(cfg, open(sys.argv[1], 'w'), indent=2)
+          json.dump(ov, open(os.path.join(os.environ['GITHUB_WORKSPACE'], 'out', 'overrides.json'), 'w'))
+          print('overrides applied:', ov)
+          EOF
           cp build/gpu.v "$D/src/gpu.v"
           cd "$HOME/OpenLane"
           make test TEST_DESIGN=gpu PDK=sky130A 2>&1 | tee "$GITHUB_WORKSPACE/openlane.log"
