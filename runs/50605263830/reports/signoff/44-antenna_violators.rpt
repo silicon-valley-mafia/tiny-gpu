@@ -1,0 +1,2 @@
+Partial/Required:  3.44, Required:    400.0, Partial:  1374.78, Net: net4, Pin: _13905_/A0, Layer: met1
+Partial/Required:  1.60, Required:    400.0, Partial:   641.33, Net: cores\[0\].core_instance.scheduler_instance.core_state\[6\], Pin: _11472_/A, Layer: met1
