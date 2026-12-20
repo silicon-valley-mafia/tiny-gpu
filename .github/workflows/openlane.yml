@@ -103,7 +103,10 @@ jobs:
             it = v.begin_layers()
             while not it.at_end():
               lp = it.current().dup()
-              lp.visible = (lp.source_layer, lp.source_datatype) in keep
+              if lp.has_children():
+                lp.visible = True
+              else:
+                lp.visible = (lp.source_layer, lp.source_datatype) in keep
               v.set_layer_properties(it, lp)
               it.next()
             v.save_image(f'{base}-{name}.png', 1600, 1600)
