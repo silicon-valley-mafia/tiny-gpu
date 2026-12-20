@@ -1,0 +1,4 @@
+Partial/Required:  1.59, Required:    400.0, Partial:   637.22, Net: net881, Pin: _11674_/A1, Layer: met1
+Partial/Required:  1.50, Required:    400.0, Partial:   598.89, Net: _07375_, Pin: _22093_/A1_N, Layer: met1
+Partial/Required:  1.15, Required:    400.0, Partial:   460.67, Net: cores\[1\].core_instance.alu_out\[1\]\[1\], Pin: _12527_/A0, Layer: met1
+Partial/Required:  1.13, Required:    400.0, Partial:   453.56, Net: net187, Pin: _16355_/B2, Layer: met1
