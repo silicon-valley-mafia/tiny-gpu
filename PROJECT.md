@@ -6,10 +6,9 @@ and physical-design side, plus our own extensions (each one marked in the log be
 
 ## Licence caveat
 
-The upstream repository has **no LICENSE file** (checked 2026-12-20). Forking on GitHub is allowed by
-GitHub's terms, and the upstream README invites contributions, but there is no explicit licence for
-redistribution. Before any tape-out or any use outside this fork, **ask the author for permission or a
-licence**.
+The upstream repository has **no LICENSE file** (checked 2026-12-20). This fork is a public **learning
+exercise**: the upstream work is credited above and kept intact, and our additions are listed in the
+build log. No commercial use or tape-out is planned from this fork.
 
 ## Scope (decided 2026-12-20)
 
