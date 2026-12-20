@@ -8,7 +8,7 @@ and physical-design side, plus our own extensions (each one marked in the log be
 
 The upstream repository has **no LICENSE file** (checked 2026-12-20). This fork is a public **learning
 exercise**: the upstream work is credited above and kept intact, and our additions are listed in the
-build log. No commercial use or tape-out is planned from this fork.
+build log. No commercial use is planned.
 
 ## Scope (decided 2026-12-20)
 
