@@ -56,7 +56,10 @@ jobs:
           if git ls-remote --exit-code --heads origin ci-results >/dev/null; then
             git checkout --quiet ci-results
           else
-            git checkout --quiet --orphan ci-results && git rm -rq . 2>/dev/null || true
+            git checkout --quiet --orphan ci-results
           fi
+          git ls-files | grep -v '^runs/' | xargs -r git rm -q --cached
+          git ls-files --others --exclude-standard | grep -v '^runs/' | xargs -r rm -f
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name runs -exec rm -rf {} +
           mkdir -p runs && rm -rf "runs/$ID" && cp -r "../pub/runs/$ID" runs/
           git add runs && git commit -qm "openlane run $ID text reports" && git push -q origin ci-results

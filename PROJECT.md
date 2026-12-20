@@ -38,4 +38,5 @@ Each of us explains our files to the other before we change them.
 |---|---|---|
 | 2026-12-20 | Forked; added sim CI (`sim.yml`) | matadd PASS, matmul PASS (run 50593265360) |
 | 2026-12-20 | Added OpenLane 1 sky130A flow (`openlane.yml`, 50 ns clock, 35 % core util) | run 50593500156 (15 min flow): **flow completed**, 13,515 cells, die 0.452 mm^2, router DRC 0, Magic DRC 0, LVS 0, no setup/hold violations at typical corner, **34 pin antenna violations**, max-fanout warnings |
-| 2026-12-20 | Iteration 2: heuristic diode insertion (threshold 90 %), worst-slack report for fmax, KLayout `sky130A_mr.drc` signoff DRC | in progress |
+| 2026-12-20 | Iteration 2: heuristic diode insertion (threshold 90 %), worst-slack report for fmax, KLayout `sky130A_mr.drc` signoff DRC | run 50595901207: antenna **34 -> 1** (net1 -> `_13788_/A1`, met1, ratio 1.28), **KLayout DRC 0**, Magic DRC 0, LVS clean (15,762 nets). Worst setup slack at 50 ns: 34.11 ns (signoff STA), **27.49 ns worst RC corner** -> critical path ~22.5 ns, so roughly **44 MHz** is the limit at that corner. Hold slack 0.08-0.29 ns (positive but thin). Reports: branch `ci-results`, `runs/50595901207/` |
+| 2026-12-20 | Iteration 3: clock 25 ns (40 MHz), heuristic diode threshold 70 %, `GRT_ANT_MARGIN` 15 | in progress |
