@@ -80,6 +80,29 @@ jobs:
           for k, v in c.most_common(): print(f'- {k}: {v}')
           EOF
           cat out/kdrc.md >> "$GITHUB_STEP_SUMMARY"
+          # negative control: a GDS with a deliberately too-narrow (0.10 um) and too-close met1 pair.
+          # The same deck MUST flag it, otherwise the "0 violations" above proves nothing.
+          cat > "$R/neg.py" <<'EOF'
+          import pya, os
+          ly = pya.Layout(); ly.dbu = 0.001
+          top = ly.create_cell('neg'); m1 = ly.layer(68, 20)
+          top.shapes(m1).insert(pya.Box(0, 0, 100, 2000))      # width 0.10 < 0.14 (m1.1)
+          top.shapes(m1).insert(pya.Box(150, 0, 450, 2000))    # gap 0.05 < 0.14 (m1.2)
+          ly.write(os.environ['NEG'])
+          EOF
+          docker run --rm -v "$PDKR:$PDKR" -v "$R:$R" -u "$(id -u):$(id -g)" -e NEG="$R/neg.gds" "$IMG" \
+            klayout -b -r "$R/neg.py" 2>&1 | tail -3
+          docker run --rm -v "$PDKR:$PDKR" -v "$R:$R" -u "$(id -u):$(id -g)" "$IMG" \
+            klayout -b -r "$DECK" -rd input="$R/neg.gds" -rd topcell=neg -rd report="$R/neg.lyrdb" \
+            -rd feol=true -rd beol=true -rd offgrid=true -rd thr=4 2>&1 | tail -3
+          python3 - "$R/neg.lyrdb" <<'EOF' | tee -a out/kdrc.md
+          import re, sys
+          try: t = open(sys.argv[1]).read()
+          except OSError: t = ''
+          n = len(re.findall(r'<item>', t.split('<items>', 1)[-1])) if t else -1
+          ok = 'PASS - deck catches seeded errors' if n > 0 else 'FAIL - deck did not flag the seeded errors'
+          print(f'\nNegative control (seeded met1 width + spacing errors): {n} violations -> {ok}')
+          EOF
           # layout picture of the signoff GDS with the PDK layer colours
           LYP=$(ls "$PDKR"/sky130A/libs.tech/klayout/tech/*.lyp 2>/dev/null | head -1)
           cat > "$R/shot.py" <<'EOF'
@@ -91,7 +114,7 @@ jobs:
           v.max_hier()
           v.zoom_fit()
           v.save_image(os.environ['PNG'], 1600, 1600)
-          # one picture per layer group: (gds layer, datatype) pairs of sky130
+          # one picture per layer group: copy of the GDS with every other layer deleted
           groups = {
             'cells': {(66, 20), (67, 20), (64, 20), (65, 20), (93, 44), (94, 20)},  # poly, li1, nwell, diff
             'met1-met2': {(68, 20), (69, 20)},
@@ -100,16 +123,21 @@ jobs:
           }
           base = os.environ['PNG'][:-4]
           for name, keep in groups.items():
-            it = v.begin_layers()
-            while not it.at_end():
-              lp = it.current().dup()
-              if lp.has_children():
-                lp.visible = True
-              else:
-                lp.visible = (lp.source_layer, lp.source_datatype) in keep
-              v.set_layer_properties(it, lp)
-              it.next()
-            v.save_image(f'{base}-{name}.png', 1600, 1600)
+            ly = pya.Layout(); ly.read(os.environ['GDS'])
+            for li in list(ly.layer_indexes()):
+              info = ly.get_info(li)
+              if (info.layer, info.datatype) not in keep:
+                ly.delete_layer(li)
+            tmp = f'{base}-{name}.gds'
+            ly.write(tmp)
+            w = pya.LayoutView()
+            w.load_layout(tmp, 0)
+            if os.environ.get('LYP'): w.load_layer_props(os.environ['LYP'])
+            w.set_config('background-color', '#ffffff')
+            w.max_hier(); w.zoom_fit()
+            w.save_image(f'{base}-{name}.png', 1600, 1600)
+            os.remove(tmp)
+            print('picture', name, 'layers kept', len(list(ly.layer_indexes())))
           EOF
           docker run --rm -v "$PDKR:$PDKR" -v "$R:$R" -u "$(id -u):$(id -g)" \
             -e GDS="$GDS" -e LYP="$LYP" -e PNG="$R/gpu-layout.png" "$IMG" \
