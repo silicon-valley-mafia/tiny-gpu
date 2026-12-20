@@ -1,0 +1,4 @@
+total 50612
+drwxr-xr-x  2 runner runner     4096 Dec 20 08:14 .
+drwxr-xr-x 13 runner runner     4096 Dec 20 08:14 ..
+-rw-r--r--  1 runner runner 51814592 Dec 20 08:14 gpu.gds
