@@ -1,0 +1,7 @@
+Partial/Required:  1.74, Required:    400.0, Partial:   697.67, Net: net455, Pin: _11668_/A1, Layer: met1
+Partial/Required:  1.73, Required:    400.0, Partial:   693.56, Net: _06922_, Pin: _21872_/A, Layer: met1
+Partial/Required:  1.25, Required:    400.0, Partial:   498.78, Net: cores\[0\].core_instance.alu_out\[1\]\[1\], Pin: _13053_/A0, Layer: met1
+Partial/Required:  1.18, Required:    400.0, Partial:   471.44, Net: _09920_, Pin: _19699_/B, Layer: met1
+Partial/Required:  1.15, Required:    400.0, Partial:   458.61, Net: _06857_, Pin: _19838_/C, Layer: met1
+Partial/Required:  1.04, Required:    400.0, Partial:   417.44, Net: net461, Pin: _13905_/A0, Layer: met1
+Partial/Required:  1.03, Required:    400.0, Partial:    412.0, Net: _05564_, Pin: _21065_/B1_N, Layer: met1

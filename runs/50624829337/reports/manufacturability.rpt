@@ -1,0 +1,19 @@
+Design Name: gpu
+Run Directory: /openlane/designs/gpu/runs/openlane_test
+----------------------------------------
+
+Magic DRC Summary:
+Source: /openlane/designs/gpu/runs/openlane_test/reports/signoff/drc.rpt
+Total Magic DRC violations is 0
+----------------------------------------
+
+LVS Summary:
+Source: /openlane/designs/gpu/runs/openlane_test/logs/signoff/42-gpu.lef.lvs.log
+Number of nets: 16079                      |Number of nets: 16079                      
+Design is LVS clean.
+----------------------------------------
+
+Antenna Summary:
+Source: /openlane/designs/gpu/runs/openlane_test/logs/signoff/44-arc.log
+Pin violations: 7
+Net violations: 7
